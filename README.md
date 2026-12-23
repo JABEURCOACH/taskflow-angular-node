@@ -78,5 +78,5 @@ cd client && npm test -- --watch=false
 
 ## Author
 
-**Houssem Eddine Jabeur**, Full-Stack JavaScript Developer (Node.js, Angular, TypeScript, MongoDB)
+**Houssem Jabeur**, Full-Stack JavaScript Developer (Node.js, Angular, TypeScript, MongoDB)
 [Portfolio](https://jabeurcoach.github.io/JabeurHoussem/) · [LinkedIn](https://www.linkedin.com/in/jabeur-houssem)
