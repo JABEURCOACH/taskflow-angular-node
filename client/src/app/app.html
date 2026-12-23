@@ -1,0 +1,12 @@
+<header class="topbar">
+  <a routerLink="/" class="logo">Task<span>Flow</span></a>
+  @if (auth.user(); as user) {
+    <div class="user">
+      <span>Hi, {{ user.name }}</span>
+      <button class="btn-link" (click)="auth.logout()">Log out</button>
+    </div>
+  }
+</header>
+<main class="page">
+  <router-outlet />
+</main>
