@@ -1,0 +1,107 @@
+<section class="stats">
+  <div class="card stat"><b>{{ stats().total }}</b><span>Total</span></div>
+  <div class="card stat"><b>{{ stats().todo }}</b><span>To do</span></div>
+  <div class="card stat"><b>{{ stats().in_progress }}</b><span>In progress</span></div>
+  <div class="card stat done"><b>{{ stats().done }}</b><span>Done</span></div>
+</section>
+
+<section class="card">
+  <h2>{{ editingId() ? 'Edit task' : 'New task' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()" class="task-form">
+    <div class="field wide">
+      <label for="title">Title</label>
+      <input id="title" formControlName="title" placeholder="Prepare the sprint demo" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="error">Title is required.</p>
+      }
+    </div>
+    <div class="field wide">
+      <label for="description">Description</label>
+      <textarea id="description" rows="2" formControlName="description"></textarea>
+    </div>
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" formControlName="priority">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" formControlName="status">
+        <option value="todo">To do</option>
+        <option value="in_progress">In progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="dueDate">Due date</label>
+      <input id="dueDate" type="date" formControlName="dueDate" />
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">{{ editingId() ? 'Save changes' : 'Add task' }}</button>
+      @if (editingId()) {
+        <button class="btn btn-light" type="button" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+</section>
+
+<section class="filters">
+  <input placeholder="Search by title" [(ngModel)]="filters.search" (keyup.enter)="load()" />
+  <select [(ngModel)]="filters.status" (change)="load()">
+    <option value="">All statuses</option>
+    <option value="todo">To do</option>
+    <option value="in_progress">In progress</option>
+    <option value="done">Done</option>
+  </select>
+  <select [(ngModel)]="filters.priority" (change)="load()">
+    <option value="">All priorities</option>
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+  </select>
+  <button class="btn btn-light" (click)="load()">Search</button>
+</section>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading tasks...</p>
+} @else {
+  <ul class="list">
+    @for (task of tasks(); track task.id) {
+      <li class="card task" [class.is-done]="task.status === 'done'">
+        <div class="task-main">
+          <div class="task-head">
+            <h3>{{ task.title }}</h3>
+            <span class="badge" [attr.data-priority]="task.priority">{{ task.priority }}</span>
+          </div>
+          @if (task.description) {
+            <p>{{ task.description }}</p>
+          }
+          <p class="meta">
+            {{ statusLabels[task.status] }}
+            @if (task.dueDate) {
+              · due {{ task.dueDate | date: 'mediumDate' }}
+            }
+          </p>
+        </div>
+        <div class="task-actions">
+          <select [ngModel]="task.status" (ngModelChange)="setStatus(task, $event)" aria-label="Change status">
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+          <button class="btn-link" (click)="edit(task)">Edit</button>
+          <button class="btn-link danger" (click)="remove(task)">Delete</button>
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">No tasks yet. Add your first one above.</li>
+    }
+  </ul>
+}
